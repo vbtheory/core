@@ -16,4 +16,5 @@ CONF_STORED_TRACES = "stored_traces"
 DATA_TRACE: HassKey[TraceData] = HassKey("trace")
 DATA_TRACE_STORE: HassKey[Store[dict[str, list]]] = HassKey("trace_store")
 DATA_TRACES_RESTORED: HassKey[bool] = HassKey("trace_traces_restored")
+DATA_TRACE_CONFIG: HassKey[int] = HassKey("trace_config")
 DEFAULT_STORED_TRACES = 5  # Stored traces per script or automation
