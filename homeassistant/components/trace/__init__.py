@@ -18,6 +18,7 @@ from . import websocket_api
 from .const import (
     CONF_STORED_TRACES,
     DATA_TRACE,
+    DATA_TRACE_CONFIG,
     DATA_TRACE_STORE,
     DEFAULT_STORED_TRACES,
 )
@@ -35,10 +36,20 @@ TRACE_CONFIG_SCHEMA = {
     vol.Optional(CONF_STORED_TRACES, default=DEFAULT_STORED_TRACES): cv.positive_int
 }
 
-CONFIG_SCHEMA = cv.empty_config_schema(DOMAIN)
+CONFIG_SCHEMA = vol.Schema(
+    {
+        vol.Optional(DOMAIN): vol.Schema(
+            {
+                vol.Optional(CONF_STORED_TRACES, default=DEFAULT_STORED_TRACES): cv.positive_int
+            }
+        )
+    },
+    extra=vol.ALLOW_EXTRA,
+)
 
 __all__ = [
     "CONF_STORED_TRACES",
+    "DATA_TRACE_CONFIG",
     "TRACE_CONFIG_SCHEMA",
     "ActionTrace",
     "async_store_trace",
@@ -48,6 +59,13 @@ __all__ = [
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Initialize the trace integration."""
     hass.data[DATA_TRACE] = {}
+    
+    # Store global stored_traces config
+    trace_config = config.get(DOMAIN, {})
+    hass.data[DATA_TRACE_CONFIG] = trace_config.get(
+        CONF_STORED_TRACES, DEFAULT_STORED_TRACES
+    )
+    
     websocket_api.async_setup(hass)
     store = Store[dict[str, list]](
         hass, STORAGE_VERSION, STORAGE_KEY, encoder=ExtendedJSONEncoder
